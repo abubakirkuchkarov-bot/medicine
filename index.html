@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedFuture | Медицина Будущего</title>
+    <style>
+        :root {
+            --bg-color: #f4f8fc;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --primary-blue: #0052cc;
+            --accent-cyan: #00c6ff;
+            --accent-glow: rgba(0, 198, 255, 0.3);
+            --text-main: #0a192f;
+            --text-muted: #5e6c84;
+            --border-color: rgba(0, 82, 204, 0.12);
+            --shadow: 0 10px 30px rgba(0, 82, 204, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Скрываем стандартный курсор */
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 198, 255, 0.08), transparent 30%),
+                radial-gradient(circle at 90% 80%, rgba(0, 82, 204, 0.06), transparent 35%);
+        }
+
+        /* Кастомный курсор */
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-blue);
+        }
+
+        .cursor-outline {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--accent-cyan);
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        /* Шапка */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 6%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-plus {
+            color: var(--accent-cyan);
+            font-size: 28px;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary-blue);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        select {
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 20px;
+            outline: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        /* Общие стили секций */
+        section {
+            padding: 100px 6% 60px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.3rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: var(--primary-blue);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 50px;
+            font-size: 1.05rem;
+        }
+
+        /* Герой Блок */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 130px;
+            gap: 40px;
+        }
+
+        .hero-text {
+            max-width: 600px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(0, 198, 255, 0.12);
+            color: var(--primary-blue);
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 198, 255, 0.3);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #0052cc 0%, #00c6ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            font-size: 1rem;
+            border-radius: 30px;
+            font-weight: 700;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-cyan));
+            color: #ffffff;
+            box-shadow: 0 8px 25px rgba(0, 82, 204, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 82, 204, 0.35);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--primary-blue);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary:hover {
+            background: #f0f5ff;
+        }
+
+        /* Интерактивный визуал в Герой блоке */
+        .hero-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .medical-card-main {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 35px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 40px rgba(0, 82, 204, 0.08);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Сетка карточек */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 15px 35px rgba(0, 198, 255, 0.15);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 198, 255, 0.12);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+
+        /* Секция "Врачи" */
+        .doctor-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--primary-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        /* Секция "Этапы" */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .step-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 25px;
+            position: relative;
+        }
+
+        .step-num {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: rgba(0, 82, 204, 0.1);
+            position: absolute;
+            top: 15px;
+            right: 20px;
+        }
+
+        /* Футер */
+        footer {
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 40px 6%;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding-top: 120px;
+            }
+            .hero-buttons {
+                justify-content: center;
+            }
+            nav {
+                display: none; /* Простая адаптивность для компактности */
+            }
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <header>
+        <div class="logo">
+            <span class="logo-plus">✚</span> MedFuture
+        </div>
+        <nav>
+            <a href="#about" id="nav-about">О нас</a>
+            <a href="#services" id="nav-services">Услуги</a>
+            <a href="#doctors" id="nav-doctors">Врачи</a>
+            <a href="#process" id="nav-process">Процесс</a>
+        </nav>
+        <div class="controls">
+            <select id="lang-switch" class="interactive">
+                <option value="ru">RUS</option>
+                <option value="uz">UZB</option>
+            </select>
+            <select id="currency-switch" class="interactive">
+                <option value="usd">USD ($)</option>
+                <option value="uzs">UZS (сум)</option>
+                <option value="rub">RUB (₽)</option>
+            </select>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-text">
+            <span class="hero-badge" id="hero-badge">🧬 Высокоточная ИИ-Медицина</span>
+            <h1 id="hero-title">Передовая Медицина Будущего</h1>
+            <p id="hero-subtitle">Инновационный медицинский центр, объединяющий искусственный интеллект, точную био-диагностику и роботизированную хирургию для вашего долголетия.</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary interactive" id="hero-btn-main">Записаться на прием</button>
+                <a href="#services" class="btn btn-secondary interactive" id="hero-btn-sec" style="text-decoration:none; display:inline-block;">Услуги и цены</a>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="medical-card-main interactive">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <strong style="color:var(--primary-blue); font-size:1.1rem;">AI Health Status</strong>
+                    <span style="color:#00b894; font-weight:bold; font-size:0.85rem;">● Active Scan</span>
+                </div>
+                <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Мониторинг жизненных показателей в режиме реального времени.</p>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number">99.8%</div>
+                        <div class="stat-label" id="stat1-label">Точность ИИ</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">50k+</div>
+                        <div class="stat-label" id="stat2-label">Пациентов</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label" id="stat3-label">Мониторинг</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">0.1 мм</div>
+                        <div class="stat-label" id="stat4-label">Точность роботов</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <h2 class="section-title" id="about-title">Почему выбирают MedFuture?</h2>
+        <p class="section-subtitle" id="about-sub">Мы объединяем накопленный медицинский опыт и технологии завтрашнего дня.</p>
+        <div class="grid">
+            <div class="card interactive">
+                <div class="card-icon">🧠</div>
+                <h3 id="ab1-title">ИИ-Диагностика</h3>
+                <p id="ab1-desc">Выявление рисков и патологий на ранней стадии с помощью нейросетевого анализа снимков и биомаркеров.</p>
+            </div>
+            <div class="card interactive">
+                <div class="card-icon">🤖</div>
+                <h3 id="ab2-title">Роботизированная хирургия</h3>
+                <p id="ab2-desc">Минимально инвазивные операции с высочайшей точностью и ускоренным восстановлением.</p>
+            </div>
+            <div class="card interactive">
+                <div class="card-icon">📱</div>
+                <h3 id="ab3-title">Телемедицина 24/7</h3>
+                <p id="ab3-desc">Непрерывный дистанционный контроль показателей здоровья и консультации ведущих экспертов.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" style="background: rgba(255,255,255,0.5);">
+        <h2 class="section-title" id="services-title">Медицинские Услуги</h2>
+        <p class="section-subtitle" id="services-sub">Индивидуальные программы диагностики и терапии высокой точности.</p>
+        <div class="grid">
+            <div class="card interactive">
+                <div class="card-icon">🔬</div>
+                <h3 id="srv1-title">Комплексный AI-Checkup</h3>
+                <p id="srv1-desc">Полное сканирование организма с биоинформатическим анализом факторов риска.</p>
+                <div class="price" data-usd="350" data-uzs="4410000" data-rub="31500">$350</div>
+            </div>
+            <div class="card interactive">
+                <div class="card-icon">⚡</div>
+                <h3 id="srv2-title">Лазерная Нанохирургия</h3>
+                <p id="srv2-desc">Высокоточные микрохирургические процедуры без длительной реабилитации.</p>
+                <div class="price" data-usd="950" data-uzs="11970000" data-rub="85500">$950</div>
+            </div>
+            <div class="card interactive">
+                <div class="card-icon">🧬</div>
+                <h3 id="srv3-title">Генетический Паспорт</h3>
+                <p id="srv3-desc">Полное секвенирование ДНК и составление персонального плана долголетия.</p>
+                <div class="price" data-usd="1500" data-uzs="18900000" data-rub="135000">$1 500</div>
+            </div>
+            <div class="card interactive">
+                <div class="card-icon">🛡️</div>
+                <h3 id="srv4-title">Клеточная Регенерация</h3>
+                <p id="srv4-desc">Восстановление тканей и суставов с использованием передовых био-технологий.</p>
+                <div class="price" data-usd="2100" data-uzs="26460000" data-rub="189000">$2 100</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="doctors">
+        <h2 class="section-title" id="doctors-title">Ведущие Специалисты</h2>
+        <p class="section-subtitle" id="doctors-sub">Врачи высшей категории, работающие в синергии с передовыми технологиями.</p>
+        <div class="grid">
+            <div class="card interactive" style="text-align:center; align-items:center; display:flex; flex-direction:column;">
+                <div class="doctor-avatar">АГ</div>
+                <h3 id="doc1-name">Др. Александр Громов</h3>
+                <p id="doc1-role">Главный нейрохирург, профессор</p>
+            </div>
+            <div class="card interactive" style="text-align:center; align-items:center; display:flex; flex-direction:column;">
+                <div class="doctor-avatar" style="background: linear-gradient(135deg, #7000ff, var(--accent-cyan));">ЕС</div>
+                <h3 id="doc2-name">Др. Елена Соколова</h3>
+                <p id="doc2-role">Эксперт по ИИ-диагностике</p>
+            </div>
+            <div class="card interactive" style="text-align:center; align-items:center; display:flex; flex-direction:column;">
+                <div class="doctor-avatar" style="background: linear-gradient(135deg, #00b894, var(--primary-blue));">ТР</div>
+                <h3 id="doc3-name">Др. Тимур Рахимов</h3>
+                <p id="doc3-role">Специалист по генетической медицине</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="process" style="background: rgba(255,255,255,0.5);">
+        <h2 class="section-title" id="process-title">Как проходит прием?</h2>
+        <p class="section-subtitle" id="process-sub">Простой и комфортный путь к вашему здоровью.</p>
+        <div class="steps-grid">
+            <div class="step-card interactive">
+                <span class="step-num">01</span>
+                <h3 id="st1-title">1. Онлайн-запись</h3>
+                <p id="st1-desc">Заполнение цифровой карты здоровья за 2 минуты.</p>
+            </div>
+            <div class="step-card interactive">
+                <span class="step-num">02</span>
+                <h3 id="st2-title">2. ИИ-Сканирование</h3>
+                <p id="st2-desc">Быстрая и комфортная экспресс-диагностика организма.</p>
+            </div>
+            <div class="step-card interactive">
+                <span class="step-num">03</span>
+                <h3 id="st3-title">3. Консилиум и План</h3>
+                <p id="st3-desc">Составление персонального плана лечения врачом и нейросетью.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p id="footer-text">© 2026 MedFuture Medical Center. Все права защищены.</p>
+    </footer>
+
+    <script>
+        // Custom Cursor Logic
+        const dot = document.getElementById("cursor-dot");
+        const outline = document.getElementById("cursor-outline");
+
+        window.addEventListener("mousemove", (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            dot.style.left = `${posX}px`;
+            dot.style.top = `${posY}px`;
+
+            outline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 400, fill: "forwards" });
+        });
+
+        // Interactive elements cursor expand effect
+        document.querySelectorAll('.interactive, button, select, a').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                outline.style.width = '55px';
+                outline.style.height = '55px';
+                outline.style.borderColor = 'var(--primary-blue)';
+            });
+            el.addEventListener('mouseleave', () => {
+                outline.style.width = '36px';
+                outline.style.height = '36px';
+                outline.style.borderColor = 'var(--accent-cyan)';
+            });
+        });
+
+        // Currency Switching Logic
+        const currencySwitch = document.getElementById('currency-switch');
+        const prices = document.querySelectorAll('.price');
+
+        const currencyFormats = {
+            usd: { symbol: '$', prefix: true },
+            uzs: { symbol: 'сум', prefix: false },
+            rub: { symbol: '₽', prefix: false }
+        };
+
+        currencySwitch.addEventListener('change', (e) => {
+            const selected = e.target.value;
+            const config = currencyFormats[selected];
+
+            prices.forEach(priceEl => {
+                const rawAmount = priceEl.getAttribute(`data-${selected}`);
+                const formatted = Number(rawAmount).toLocaleString('ru-RU');
+                
+                if (config.prefix) {
+                    priceEl.textContent = `${config.symbol}${formatted}`;
+                } else {
+                    priceEl.textContent = `${formatted} ${config.symbol}`;
+                }
+            });
+        });
+
+        // Bilingual Translation Dictionary (RUS / UZB)
+        const dict = {
+            ru: {
+                navAbout: "О нас",
+                navServices: "Услуги",
+                navDoctors: "Врачи",
+                navProcess: "Процесс",
+                heroBadge: "🧬 Высокоточная ИИ-Медицина",
+                heroTitle: "Передовая Медицина Будущего",
+                heroSubtitle: "Инновационный медицинский центр, объединяющий искусственный интеллект, точную био-диагностику и роботизированную хирургию для вашего долголетия.",
+                heroBtnMain: "Записаться на прием",
+                heroBtnSec: "Услуги и цены",
+                stat1Label: "Точность ИИ",
+                stat2Label: "Пациентов",
+                stat3Label: "Мониторинг",
+                stat4Label: "Точность роботов",
+                aboutTitle: "Почему выбирают MedFuture?",
+                aboutSub: "Мы объединяем накопленный медицинский опыт и технологии завтрашнего дня.",
+                ab1Title: "ИИ-Диагностика",
+                ab1Desc: "Выявление рисков и патологий на ранней стадии с помощью нейросетевого анализа снимков и биомаркеров.",
+                ab2Title: "Роботизированная хирургия",
+                ab2Desc: "Минимально инвазивные операции с высочайшей точностью и ускоренным восстановлением.",
+                ab3Title: "Телемедицина 24/7",
+                ab3Desc: "Непрерывный дистанционный контроль показателей здоровья и консультации ведущих экспертов.",
+                servicesTitle: "Медицинские Услуги",
+                servicesSub: "Индивидуальные программы диагностики и терапии высокой точности.",
+                srv1Title: "Комплексный AI-Checkup",
+                srv1Desc: "Полное сканирование организма с биоинформатическим анализом факторов риска.",
+                srv2Title: "Лазерная Нанохирургия",
+                srv2Desc: "Высокоточные микрохирургические процедуры без длительной реабилитации.",
+                srv3Title: "Генетический Паспорт",
+                srv3Desc: "Полное секвенирование ДНК и составление персонального плана долголетия.",
+                srv4Title: "Клеточная Регенерация",
+                srv4Desc: "Восстановление тканей и суставов с использованием передовых био-технологий.",
+                doctorsTitle: "Ведущие Специалисты",
+                doctorsSub: "Врачи высшей категории, работающие в синергии с передовыми технологиями.",
+                doc1Name: "Др. Александр Громов",
+                doc1Role: "Главный нейрохирург, профессор",
+                doc2Name: "Др. Елена Соколова",
+                doc2Role: "Эксперт по ИИ-диагностике",
+                doc3Name: "Др. Тимур Рахимов",
+                doc3Role: "Специалист по генетической медицине",
+                processTitle: "Как проходит прием?",
+                processSub: "Простой и комфортный путь к вашему здоровью.",
+                st1Title: "1. Онлайн-запись",
+                st1Desc: "Заполнение цифровой карты здоровья за 2 минуты.",
+                st2Title: "2. ИИ-Сканирование",
+                st2Desc: "Быстрая и комфортная экспресс-диагностика организма.",
+                st3Title: "3. Консилиум и План",
+                st3Desc: "Составление персонального плана лечения врачом и нейросетью.",
+                footerText: "© 2026 MedFuture Medical Center. Все права защищены."
+            },
+            uz: {
+                navAbout: "Biz haqimizda",
+                navServices: "Xizmatlar",
+                navDoctors: "Shifokorlar",
+                navProcess: "Jarayon",
+                heroBadge: "🧬 Yuqori Aniq AI-Tibbiyot",
+                heroTitle: "Kelajakning Ilg'or Tibbiyoti",
+                heroSubtitle: "Sizning uzoq umr ko'rishingiz uchun sun'iy intellekt, aniq bio-tashxis va robotlashtirilgan jarrohlikni birlashtirgan innovatsion tibbiyot markazi.",
+                heroBtnMain: "Qabulga yozilish",
+                heroBtnSec: "Xizmatlar va narxlar",
+                stat1Label: "AI Aniqligi",
+                stat2Label: "Bemorlar",
+                stat3Label: "Monitoring",
+                stat4Label: "Robotlar aniqligi",
+                aboutTitle: "Nima uchun MedFuture?",
+                aboutSub: "Biz to'plangan tibbiy tajriba va ertangi kun texnologiyalarini birlashtiramiz.",
+                ab1Title: "AI-Tashxis",
+                ab1Desc: "Tasvirlar va biomarkerlarni neyron tarmog'i orqali tahlil qilish yordamida kasalliklarni erta bosqichda aniqlash.",
+                ab2Title: "Robotlashtirilgan jarrohlik",
+                ab2Desc: "Yuqori aniqlikdagi va tez tiklanish davriga ega minimal invaziv operatsiyalar.",
+                ab3Title: "Telemeditsina 24/7",
+                ab3Desc: "Salomatlik ko'rsatkichlarini masofadan uzluksiz nazorat qilish va yetakchi ekspertlar konsultatsiyasi.",
+                servicesTitle: "Tibbiy Xizmatlar",
+                servicesSub: "Yuqori aniqlikdagi individual tashxis va terapiya dasturlari.",
+                srv1Title: "Kompleks AI-Checkup",
+                srv1Desc: "Xavf omillarini bioinformatik tahlil qilish bilan organizmni to'liq skanerlash.",
+                srv2Title: "Lazerli Nanojarrohlik",
+                srv2Desc: "Uzoq reabilitatsiyasiz yuqori aniqlikdagi mikrojarrohlik amaliyotlari.",
+                srv3Title: "Genetik Pasport",
+                srv3Desc: "DNKni to'liq sekvenirlash va shaxsiy uzoq umr ko'rish rejasini tuzish.",
+                srv4Title: "Hujayraviy Regetatsiya",
+                srv4Desc: "Ilg'or bio-texnologiyalar yordamida to'qimalar va bo'g'imlarni tiklash.",
+                doctorsTitle: "Yetakchi Mutaxassislar",
+                doctorsSub: "Ilg'or texnologiyalar bilan hamkorlikda ishlaydigan oliy tozali shifokorlar.",
+                doc1Name: "Dr. Aleksandr Gromov",
+                doc1Role: "Bosh neyrojarroh, professor",
+                doc2Name: "Dr. Yelena Sokolova",
+                doc2Role: "AI-tashxis bo'yicha ekspert",
+                doc3Name: "Dr. Timur Rahimov",
+                doc3Role: "Genetik tibbiyot mutaxassisi",
+                processTitle: "Qabul qanday o'tadi?",
+                processSub: "Salomatligingiz sari oddiy va qulay yo'l.",
+                st1Title: "1. Onlayn-yozilish",
+                st1Desc: "2 daqiqada raqamli salomatlik kartasini to'ldirish.",
+                st2Title: "2. AI-Skanerlash",
+                st2Desc: "Organizmni tezkor va qulay ekspress-tashxis qilish.",
+                st3Title: "3. Konsilium va Reja",
+                st3Desc: "Shifokor va neyron tarmog'i tomonidan shaxsiy davolash rejasini tuzish.",
+                footerText: "© 2026 MedFuture Medical Center. Barcha huquqlar qolangan."
+            }
+        };
+
+        // Language switch event listener
+        const langSwitch = document.getElementById('lang-switch');
+
+        langSwitch.addEventListener('change', (e) => {
+            const lang = e.target.value;
+            const data = dict[lang];
+
+            // Nav
+            document.getElementById('nav-about').textContent = data.navAbout;
+            document.getElementById('nav-services').textContent = data.navServices;
+            document.getElementById('nav-doctors').textContent = data.navDoctors;
+            document.getElementById('nav-process').textContent = data.navProcess;
+
+            // Hero
+            document.getElementById('hero-badge').textContent = data.heroBadge;
+            document.getElementById('hero-title').textContent = data.heroTitle;
+            document.getElementById('hero-subtitle').textContent = data.heroSubtitle;
+            document.getElementById('hero-btn-main').textContent = data.heroBtnMain;
+            document.getElementById('hero-btn-sec').textContent = data.heroBtnSec;
+
+            // Stats
+            document.getElementById('stat1-label').textContent = data.stat1Label;
+            document.getElementById('stat2-label').textContent = data.stat2Label;
+            document.getElementById('stat3-label').textContent = data.stat3Label;
+            document.getElementById('stat4-label').textContent = data.stat4Label;
+
+            // About
+            document.getElementById('about-title').textContent = data.aboutTitle;
+            document.getElementById('about-sub').textContent = data.aboutSub;
+            document.getElementById('ab1-title').textContent = data.ab1Title;
+            document.getElementById('ab1-desc').textContent = data.ab1Desc;
+            document.getElementById('ab2-title').textContent = data.ab2Title;
+            document.getElementById('ab2-desc').textContent = data.ab2Desc;
+            document.getElementById('ab3-title').textContent = data.ab3Title;
+            document.getElementById('ab3-desc').textContent = data.ab3Desc;
+
+            // Services
+            document.getElementById('services-title').textContent = data.servicesTitle;
+            document.getElementById('services-sub').textContent = data.servicesSub;
+            document.getElementById('srv1-title').textContent = data.srv1Title;
+            document.getElementById('srv1-desc').textContent = data.srv1Desc;
+            document.getElementById('srv2-title').textContent = data.srv2Title;
+            document.getElementById('srv2-desc').textContent = data.srv2Desc;
+            document.getElementById('srv3-title').textContent = data.srv3Title;
+            document.getElementById('srv3-desc').textContent = data.srv3Desc;
+            document.getElementById('srv4-title').textContent = data.srv4Title;
+            document.getElementById('srv4-desc').textContent = data.srv4Desc;
+
+            // Doctors
+            document.getElementById('doctors-title').textContent = data.doctorsTitle;
+            document.getElementById('doctors-sub').textContent = data.doctorsSub;
+            document.getElementById('doc1-name').textContent = data.doc1Name;
+            document.getElementById('doc1-role').textContent = data.doc1Role;
+            document.getElementById('doc2-name').textContent = data.doc2Name;
+            document.getElementById('doc2-role').textContent = data.doc2Role;
+            document.getElementById('doc3-name').textContent = data.doc3Name;
+            document.getElementById('doc3-role').textContent = data.doc3Role;
+
+            // Process
+            document.getElementById('process-title').textContent = data.processTitle;
+            document.getElementById('process-sub').textContent = data.processSub;
+            document.getElementById('st1-title').textContent = data.st1Title;
+            document.getElementById('st1-desc').textContent = data.st1Desc;
+            document.getElementById('st2-title').textContent = data.st2Title;
+            document.getElementById('st2-desc').textContent = data.st2Desc;
+            document.getElementById('st3-title').textContent = data.st3Title;
+            document.getElementById('st3-desc').textContent = data.st3Desc;
+
+            // Footer
+            document.getElementById('footer-text').textContent = data.footerText;
+        });
+    </script>
+</body>
+</html>
